@@ -4,7 +4,9 @@ A learning project built around a **medical insurance claims application**, grad
 
 The project is intentionally developed in versions, with each version introducing a new engineering concept.
 
-## 🚀 Version 1.0.2 — FastAPI + User Registration + User Login/Logout + Authentication
+## 🚀 Version 1.0.2 - app
+
+### — FastAPI + User Registration + User Login/Logout + Authentication
 
 - User signup and login endpoints with password hashing, OAuth2 forms, and JWT tokens.
 - Automatic route protection using FastAPI dependencies to verify tokens.

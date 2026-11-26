@@ -5,6 +5,8 @@
 basic-app/__pycache__
 .vscode
 .schemathesis
+.pytest_cache
+.hypothesis
 
 # Python bytecode cache
 __pycache__/
