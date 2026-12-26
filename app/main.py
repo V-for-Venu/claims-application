@@ -7,7 +7,6 @@ from api.routers import master_router as router
 from constants import fastClaims_description as description
 from constants import tags_metadata
 from core.exceptions import add_exception_handler
-from database.session import create_db_tables
 from fastapi import Depends, FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from rich import panel, print
@@ -18,16 +17,15 @@ from utils import add_log
 @asynccontextmanager
 async def lifespan_handler(app: FastAPI):
     print(panel.Panel("...Server Started...", border_style="green"))
-    await create_db_tables()
     yield
     print(panel.Panel("...Server Stopped...", border_style="red"))
 
 
 app = FastAPI(
     lifespan=lifespan_handler,
-    title="FastShip",
+    title="FastClaims Application",
     description=description,
-    docs_url=None,
+    docs_url="/docs",
     redoc_url=None,
     version="0.1.0",
     openapi_tags=tags_metadata,
@@ -72,7 +70,6 @@ async def scalar_html():
 
 
 def gen_uuid():
-
     return uuid4()
 
 

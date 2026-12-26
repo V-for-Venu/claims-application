@@ -8,4 +8,6 @@ RUN pip install -r --no-cache-dir -r requirements.txt
 
 COPY . .
 
-ENTRYPOINT [ "fastapi", "run" ]
+EXPOSE 8000
+
+ENTRYPOINT [ "fastapi", "dev", "main.py", "--port", "8000" ]
