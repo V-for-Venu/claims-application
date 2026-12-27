@@ -1,11 +1,12 @@
 from core.exceptions import AuthorizationError, EntityNotFoundError, InvalidRequestError
-from database.claim_sql_model import Claims
+from database.claim_sql_model import Claims, PlaceOfService
 from schemas.claim_schema import (
     AddClaimData,
     ClaimResponse,
     ClaimStatus,
     UpdateClaim,
 )
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
@@ -29,8 +30,19 @@ class ClaimService:
         if not new_claim:
             raise InvalidRequestError
 
-        self.session.add(new_claim)
-        await self.session.commit()
+        try:
+            self.session.add(new_claim)
+            await self.session.commit()
+
+        except IntegrityError as exc:
+            await self.session.rollback()
+
+            if "ClaimPlaceOfService" in str(exc.orig):
+                raise InvalidRequestError(
+                    f"Unknown place of service '{claim_data.ClaimPlaceOfService}'. Please use a Valid Place of Service"
+                ) from exc
+            raise
+
         await self.session.refresh(new_claim)
 
         return new_claim.ClaimId

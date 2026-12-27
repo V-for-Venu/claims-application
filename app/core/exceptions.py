@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Request, Response, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.exceptions import ResponseValidationError
 from fastapi.responses import JSONResponse
 
@@ -42,6 +42,9 @@ class InvalidRequestError(FastClaimsError):
 
     status = status.HTTP_400_BAD_REQUEST
 
+    def __init__(self, detail: str | None = None):
+        self.detail = detail or self.__doc__
+
 
 def _get_handler(status: int, detail: str):
     def handler(request: Request, exception: Exception) -> Response:
@@ -52,8 +55,8 @@ def _get_handler(status: int, detail: str):
                 f"Handled {exception.__class__.__name__}", border_style="bright_yellow"
             )
         )
-        raise HTTPException(
-            detail={"message": detail},
+        return JSONResponse(
+            content={"detail": getattr(exception, "detail", detail)},
             status_code=status,
         )
 
@@ -68,17 +71,14 @@ def add_exception_handler(app: FastAPI):
 
     @app.exception_handler(ResponseValidationError)
     def response_validation_error_handler(request, exception):
-        error_msg = exception.errors()[0]["msg"]
         return JSONResponse(
-            content={"error": "Something Went Wrong..."},
+            content={"detail": "Response validation failed"},
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            headers={"X-Error": error_msg},
         )
 
     @app.exception_handler(status.HTTP_500_INTERNAL_SERVER_ERROR)
     def internal_server_error_handler(request, exception):
         return JSONResponse(
-            content={"error": "Something Went Wrong..."},
+            content={"detail": "Internal server error"},
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            headers={"X-Error": f"{exception}"},
         )

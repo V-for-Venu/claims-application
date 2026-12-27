@@ -1,4 +1,5 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 from time import perf_counter
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -8,7 +9,9 @@ from constants import fastClaims_description as description
 from constants import tags_metadata
 from core.exceptions import add_exception_handler
 from fastapi import Depends, FastAPI, Request, Response
-from fastapi.middleware.cors import CORSMiddleware
+
+# from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from rich import panel, print
 from scalar_fastapi import get_scalar_api_reference
 from utils import add_log
@@ -51,12 +54,13 @@ async def custom_middleware(request: Request, call_next):
     return response
 
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["http://localhost:5500"],
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# Middleware No Longer Required
+# app.add_middleware(
+#     CORSMiddleware,
+#     allow_origins=["http://localhost:5500"],
+#     allow_methods=["*"],
+#     allow_headers=["*"],
+# )
 
 
 @app.get("/health")
@@ -76,3 +80,8 @@ def gen_uuid():
 @app.get("/")
 async def root(id: Annotated[UUID, Depends(gen_uuid)]):
     return {"detail": str(id)}
+
+
+@app.get("/ui", include_in_schema=False)
+async def serve_frontend():
+    return FileResponse(Path(__file__).resolve().parent / "index.html")

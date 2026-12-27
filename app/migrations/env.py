@@ -2,7 +2,7 @@ import asyncio
 from logging.config import fileConfig
 
 from alembic import context
-from config import DbSettings
+from config import DbSettings  # noqa: F401
 from database.claim_sql_model import Claims, Provider  # noqa: F401
 from sqlalchemy import pool
 from sqlalchemy.engine import Connection
@@ -12,7 +12,11 @@ from sqlmodel import SQLModel
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
 config = context.config
-config.set_main_option("sqlalchemy.url", DbSettings().DATABASE_URL)
+config.set_main_option(
+    "sqlalchemy.url",
+    "postgresql+asyncpg://postgres:postgres@localhost:5433/fastclaims",
+    # DbSettings().DATABASE_URL,
+)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
