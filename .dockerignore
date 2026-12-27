@@ -1,9 +1,11 @@
 .venv
-__pycache__
-.pytest_cache
+.git
 .hypothesis
+.pytest_cache
 .schemathesis
-.vscode
+__pycache__
+*.pyc
 *.png
-.env
-**/.env
+learning
+basic-app
+.vscode
